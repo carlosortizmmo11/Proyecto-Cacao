@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Cacao</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cacao:       #3D1A08;
+            --cacao-mid:   #6B2F0E;
+            --cacao-light: #A0522D;
+            --gold:        #C8963C;
+            --gold-light:  #E8B86D;
+            --cream:       #FAF3E8;
+            --cream-dark:  #EDE0CC;
+            --text:        #1C0C04;
+            --text-soft:   #6B4C3A;
+            --white:       #FFFFFF;
+            --success:     #2D7A4F;
+            --warning:     #C07A1A;
+            --danger:      #8B2020;
+            --shadow:      rgba(61,26,8,0.15);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: var(--cacao);
+            color: var(--white);
+            padding: 32px 40px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C8963C' fill-opacity='0.07'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .header-icon {
+            font-size: 3em;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,.4));
+        }
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2em;
+            font-weight: 900;
+            letter-spacing: -.5px;
+            line-height: 1.1;
+        }
+        header p {
+            font-size: .9em;
+            color: var(--gold-light);
+            margin-top: 4px;
+            font-weight: 300;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--cacao-mid);
+            border-bottom: 2px solid var(--gold);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav ul {
+            max-width: 1100px;
+            margin: 0 auto;
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 8px 16px;
+        }
+        nav ul li a {
+            color: var(--cream);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: .9em;
+            font-weight: 500;
+            transition: background .2s, color .2s;
+            display: block;
+        }
+        nav ul li a:hover,
+        nav ul li a.active {
+            background: var(--gold);
+            color: var(--cacao);
+        }
+
+        /* ── MAIN WRAPPER ── */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ── SECTION TITLES ── */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7em;
+            font-weight: 700;
+            color: var(--cacao);
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, var(--gold), transparent);
+            border-radius: 2px;
+        }
+
+        section { margin-bottom: 56px; }
+
+        /* ── DASHBOARD CARDS ── */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: var(--white);
+            border: 1px solid var(--cream-dark);
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 2px 12px var(--shadow);
+            transition: transform .25s, box-shadow .25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--cacao-light));
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 28px var(--shadow);
+        }
+        .card h3 {
+            font-size: .85em;
+            font-weight: 600;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 12px;
+        }
+        .card .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--cacao);
+            margin-bottom: 6px;
+        }
+        .card p {
+            font-size: .82em;
+            color: var(--text-soft);
+        }
+
+        /* ── FORM SECTION ── */
+        .form-section {
+            background: var(--white);
+            border: 1px solid var(--cream-dark);
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 2px 16px var(--shadow);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label {
+            font-size: .85em;
+            font-weight: 600;
+            color: var(--cacao-mid);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 11px 14px;
+            border: 1.5px solid var(--cream-dark);
+            border-radius: 10px;
+            font-size: .95em;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: var(--cream);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(200,150,60,.15);
+            background: var(--white);
+        }
+        .form-group textarea { resize: vertical; min-height: 90px; }
+
+        .form-actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-primary {
+            background: var(--cacao);
+            color: var(--white);
+        }
+        .btn-primary:hover {
+            background: var(--cacao-mid);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+        .btn-secondary {
+            background: var(--cream-dark);
+            color: var(--cacao);
+        }
+        .btn-secondary:hover {
+            background: var(--gold-light);
+        }
+        .btn-gold {
+            background: var(--gold);
+            color: var(--cacao);
+        }
+        .btn-gold:hover { background: var(--gold-light); }
+
+        /* ── INVENTORY GRID ── */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .inventory-item {
+            background: var(--white);
+            border: 1px solid var(--cream-dark);
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        .inventory-item h4 {
+            font-size: .8em;
+            font-weight: 600;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 10px;
+        }
+        .inventory-item .quantity {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9em;
+            font-weight: 700;
+            color: var(--cacao);
+        }
+        .inventory-item .unit {
+            font-size: .8em;
+            color: var(--text-soft);
+            margin-top: 4px;
+        }
+
+        /* ── TABLES ── */
+        .table-container { overflow-x: auto; border-radius: 14px; box-shadow: 0 2px 12px var(--shadow); }
+        table { width: 100%; border-collapse: collapse; background: var(--white); }
+        thead { background: var(--cacao); color: var(--white); }
+        th, td { padding: 14px 16px; text-align: left; font-size: .9em; }
+        th { font-weight: 600; font-size: .8em; text-transform: uppercase; letter-spacing: .6px; }
+        tbody tr { border-bottom: 1px solid var(--cream-dark); }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--cream); }
+
+        /* ── BADGES ── */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: .78em;
+            font-weight: 600;
+        }
+        .badge-active   { background: #D4EDDA; color: var(--success); }
+        .badge-pending  { background: #FFF3CD; color: var(--warning); }
+        .badge-fresh    { background: #CCE5FF; color: #1A4C8B; }
+
+        /* ── SEARCH BAR ── */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 11px 16px;
+            border: 1.5px solid var(--cream-dark);
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95em;
+            background: var(--cream);
+            color: var(--text);
+            transition: border-color .2s;
+        }
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(200,150,60,.15);
+            background: var(--white);
+        }
+
+        /* ── TIMELINE ── */
+        .traceability-timeline { display: flex; flex-direction: column; gap: 14px; }
+        .timeline-item {
+            background: var(--white);
+            border: 1px solid var(--cream-dark);
+            border-left: 4px solid var(--gold);
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px var(--shadow);
+            animation: fadeIn .3s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+        .timeline-date {
+            font-size: .8em;
+            font-weight: 600;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 6px;
+        }
+        .timeline-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--cacao);
+            margin-bottom: 10px;
+        }
+        .timeline-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 6px;
+        }
+        .timeline-details p {
+            font-size: .85em;
+            color: var(--text-soft);
+        }
+        .timeline-details strong { color: var(--cacao); }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: .95em;
+            box-shadow: 0 6px 24px rgba(0,0,0,.2);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .3s, transform .3s;
+            z-index: 9999;
+            max-width: 340px;
+            pointer-events: none;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); pointer-events: all; }
+        #toast.success { background: var(--success); color: var(--white); }
+        #toast.error   { background: var(--danger);  color: var(--white); }
+        #toast.warning { background: var(--warning);  color: var(--white); }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+            animation: fadeIn .25s ease;
+        }
+        .modal h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4em;
+            color: var(--cacao);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 20px;
+            margin-bottom: 24px;
+        }
+        .modal-field label {
+            font-size: .75em;
+            font-weight: 600;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        .modal-field p {
+            font-size: .95em;
+            color: var(--text);
+            margin-top: 2px;
+        }
+        .modal-close {
+            width: 100%;
+            padding: 12px;
+            background: var(--cream-dark);
+            color: var(--cacao);
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        .modal-close:hover { background: var(--gold-light); }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-soft);
+        }
+        .empty-state .icon { font-size: 3em; margin-bottom: 12px; }
+        .empty-state p { font-size: .95em; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--cacao);
+            color: var(--cream);
+            text-align: center;
+            padding: 24px 20px;
+            font-size: .85em;
+        }
+        footer span { color: var(--gold-light); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 640px) {
+            header { padding: 24px 20px; }
+            header h1 { font-size: 1.5em; }
+            .form-section { padding: 20px; }
+            .modal-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="header-icon">🌱</div>
+        <div>
+            <h1>Sistema de Gestión de Cacao</h1>
+            <p>Plataforma integral para productores — Registro, inventario y trazabilidad</p>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="#dashboard" class="active">Dashboard</a></li>
+        <li><a href="#registro">Registro</a></li>
+        <li><a href="#inventario">Inventario</a></li>
+        <li><a href="#trazabilidad">Trazabilidad</a></li>
+        <li><a href="#reportes">Reportes</a></li>
+    </ul>
+</nav>
+
+<main>
+    <!-- DASHBOARD -->
+    <section id="dashboard">
+        <h2 class="section-title">📊 Dashboard de Producción</h2>
+        <div class="dashboard">
+            <div class="card">
+                <h3>Producción Total</h3>
+                <div class="number" id="produccionTotal">0 kg</div>
+                <p>Todos los lotes</p>
+            </div>
+            <div class="card">
+                <h3>Lotes Registrados</h3>
+                <div class="number" id="lotesActivos">0</div>
+                <p>En el sistema</p>
+            </div>
+            <div class="card">
+                <h3>Calidad Promedio</h3>
+                <div class="number" id="calidadPromedio">—</div>
+                <p>Grano de oro</p>
+            </div>
+            <div class="card">
+                <h3>Ventas Estimadas</h3>
+                <div class="number" id="ventasMes">$0</div>
+                <p>A $5/kg estimado</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTRO -->
+    <section id="registro">
+        <h2 class="section-title">📝 Registrar Nueva Producción</h2>
+        <div class="form-section">
+            <form id="formRegistro" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fecha">Fecha de Cosecha</label>
+                        <input type="date" id="fecha" name="fecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lote">Número de Lote</label>
+                        <input type="text" id="lote" name="lote" placeholder="Ej: C2026-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productor">Nombre del Productor</label>
+                        <input type="text" id="productor" name="productor" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="finca">Finca / Paraje</label>
+                        <input type="text" id="finca" name="finca" placeholder="Nombre de la finca" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="variedad">Variedad de Cacao</label>
+                        <select id="variedad" name="variedad" required>
+                            <option value="">Seleccione una variedad</option>
+                            <option value="Criollo">Criollo</option>
+                            <option value="Forastero">Forastero</option>
+                            <option value="Trinitario">Trinitario</option>
+                            <option value="Nacional">Nacional</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cantidad">Cantidad (kg)</label>
+                        <input type="number" id="cantidad" name="cantidad" min="0.1" step="0.1" placeholder="0.0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="calidad">Calidad (%)</label>
+                        <input type="number" id="calidad" name="calidad" min="0" max="100" step="1" placeholder="0–100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="observaciones">Observaciones</label>
+                        <textarea id="observaciones" name="observaciones" placeholder="Notas adicionales..."></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Registrar Producción</button>
+                    <button type="button" class="btn btn-secondary" id="btnLimpiar">Limpiar formulario</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="inventario">
+        <h2 class="section-title">📦 Control de Inventario</h2>
+        <div class="inventory-grid">
+            <div class="inventory-item">
+                <h4>Cacao en Baba</h4>
+                <div class="quantity" id="cacaoBaba">0 kg</div>
+                <div class="unit">Disponible</div>
+            </div>
+            <div class="inventory-item">
+                <h4>Cacao Seco</h4>
+                <div class="quantity" id="cacaoSeco">0 kg</div>
+                <div class="unit">En almacén</div>
+            </div>
+            <div class="inventory-item">
+                <h4>En Fermentación</h4>
+                <div class="quantity" id="cacaoFermentacion">0 kg</div>
+                <div class="unit">Proceso</div>
+            </div>
+            <div class="inventory-item">
+                <h4>En Secado</h4>
+                <div class="quantity" id="cacaoSecado">0 kg</div>
+                <div class="unit">Proceso</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variedad</th>
+                        <th>Lote</th>
+                        <th>Cantidad</th>
+                        <th>Calidad</th>
+                        <th>Finca</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="inventarioBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TRAZABILIDAD -->
+    <section id="trazabilidad">
+        <h2 class="section-title">🔍 Trazabilidad del Producto</h2>
+        <div class="form-section" style="margin-bottom:24px;">
+            <div class="search-bar">
+                <input type="text" id="buscar-lote" placeholder="Ingrese número de lote..." autocomplete="off">
+                <button class="btn btn-gold" id="btnBuscar">Buscar Lote</button>
+                <button class="btn btn-secondary" id="btnMostrarTodos">Ver todos</button>
+            </div>
+        </div>
+        <div class="traceability-timeline" id="timelineContainer"></div>
+    </section>
+
+    <!-- REPORTES -->
+    <section id="reportes">
+        <h2 class="section-title">📈 Reportes y Métricas</h2>
+        <div class="dashboard" style="margin-bottom:28px;">
+            <div class="card">
+                <h3>Productividad</h3>
+                <div class="number" id="productividad">—</div>
+                <p>vs mes anterior</p>
+            </div>
+            <div class="card">
+                <h3>Calidad Promedio</h3>
+                <div class="number" id="calidadTotal">—</div>
+                <p>Todos los lotes</p>
+            </div>
+            <div class="card">
+                <h3>Mejor Lote</h3>
+                <div class="number" id="mejorLote">—</div>
+                <p>Mayor calidad</p>
+            </div>
+            <div class="card">
+                <h3>Total Lotes</h3>
+                <div class="number" id="totalLotes">0</div>
+                <p>Registrados</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Lote</th>
+                        <th>Productor</th>
+                        <th>Fecha</th>
+                        <th>Cantidad (kg)</th>
+                        <th>Calidad (%)</th>
+                        <th>Ventas Est. ($)</th>
+                    </tr>
+                </thead>
+                <tbody id="reportesBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 <span>Sistema de Gestión de Cacao</span> — Todos los derechos reservados</p>
+    <p style="margin-top:6px;opacity:.7;">Optimizando la producción de cacao con tecnología</p>
+</footer>
+
+<!-- MODAL DE DETALLE -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h3>🌱 Detalle del Lote <span id="modalLoteId" style="color:var(--gold)"></span></h3>
+        <div class="modal-grid" id="modalGrid"></div>
+        <button class="modal-close" id="modalClose">Cerrar</button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════
+// STORAGE CON localStorage (persistente en navegador)
+// ════════════════════════════════════════════════
+const STORAGE_KEY = 'registrosCacao_v2';
+
+const Store = (() => {
+    function getAll() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            console.error('Error leyendo localStorage:', e);
+            return [];
+        }
+    }
+
+    function save(registros) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        } catch (e) {
+            console.error('Error guardando en localStorage:', e);
+        }
+    }
+
+    function clear() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    return { getAll, save, clear };
+})();
+
+// ════════════════════════════════════════════════
+// TOAST (reemplaza alert())
+// ════════════════════════════════════════════════
+let _toastTimer;
+function toast(msg, type = 'success', duration = 3500) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `show ${type}`;
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => { el.className = ''; }, duration);
+}
+
+// ════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════
+function abrirModal(reg) {
+    const fecha = new Date(reg.fecha + 'T12:00:00');
+    document.getElementById('modalLoteId').textContent = reg.lote;
+    document.getElementById('modalGrid').innerHTML = `
+        <div class="modal-field"><label>Productor</label><p>${reg.productor}</p></div>
+        <div class="modal-field"><label>Finca</label><p>${reg.finca}</p></div>
+        <div class="modal-field"><label>Variedad</label><p>${reg.variedad}</p></div>
+        <div class="modal-field"><label>Fecha</label><p>${fecha.toLocaleDateString('es-CO', {day:'2-digit',month:'long',year:'numeric'})}</p></div>
+        <div class="modal-field"><label>Cantidad</label><p>${reg.cantidad} kg</p></div>
+        <div class="modal-field"><label>Calidad</label><p>${reg.calidad}%</p></div>
+        <div class="modal-field" style="grid-column:1/-1"><label>Observaciones</label><p>${reg.observaciones || 'Ninguna'}</p></div>
+        <div class="modal-field" style="grid-column:1/-1"><label>Registrado</label><p>${reg.fechaRegistro}</p></div>
+    `;
+    document.getElementById('modalOverlay').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', () => {
+    document.getElementById('modalOverlay').classList.remove('open');
+});
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+
+// ════════════════════════════════════════════════
+// CALCULAR ESTADO DE UN REGISTRO
+// ════════════════════════════════════════════════
+function calcularEstado(reg) {
+    const fechaReg = new Date(reg.fecha + 'T12:00:00');
+    const hoy = new Date();
+    const dias = Math.floor((hoy - fechaReg) / 86400000);
+
+    if (dias < 5)  return { label: 'Recién cosechado', clase: 'badge-fresh' };
+    if (dias < 12) return { label: 'En proceso',       clase: 'badge-pending' };
+    return              { label: 'Disponible',         clase: 'badge-active' };
+}
+
+// ════════════════════════════════════════════════
+// INVENTARIO DINÁMICO (basado en registros reales)
+// ════════════════════════════════════════════════
+function calcularInventario(registros) {
+    let baba = 0, seco = 0, ferm = 0, secado = 0;
+    registros.forEach(reg => {
+        const { label } = calcularEstado(reg);
+        if (label === 'Recién cosechado') baba   += reg.cantidad;
+        else if (label === 'En proceso')  ferm   += reg.cantidad * 0.5, secado += reg.cantidad * 0.5;
+        else                              seco   += reg.cantidad;
+    });
+    return { baba, seco, ferm, secado };
+}
+
+// ════════════════════════════════════════════════
+// ACTUALIZAR DASHBOARD
+// ════════════════════════════════════════════════
+function actualizarDashboard() {
+    const registros = Store.getAll();
+    const produccionTotal = registros.reduce((s, r) => s + r.cantidad, 0);
+    const calProm = registros.length
+        ? (registros.reduce((s, r) => s + r.calidad, 0) / registros.length).toFixed(1)
+        : null;
+    const ventas = produccionTotal * 5;
+
+    document.getElementById('produccionTotal').textContent = produccionTotal.toLocaleString('es-CO') + ' kg';
+    document.getElementById('lotesActivos').textContent    = registros.length;
+    document.getElementById('calidadPromedio').textContent = calProm ? calProm + '%' : '—';
+    document.getElementById('ventasMes').textContent       = '$' + ventas.toLocaleString('es-CO');
+}
+
+// ════════════════════════════════════════════════
+// ACTUALIZAR TABLA INVENTARIO
+// ════════════════════════════════════════════════
+function actualizarTablaInventario() {
+    const registros = Store.getAll();
+    const tbody = document.getElementById('inventarioBody');
+
+    // Actualizar tarjetas dinámicas
+    const inv = calcularInventario(registros);
+    document.getElementById('cacaoBaba').textContent        = inv.baba.toFixed(0) + ' kg';
+    document.getElementById('cacaoSeco').textContent        = inv.seco.toFixed(0) + ' kg';
+    document.getElementById('cacaoFermentacion').textContent = inv.ferm.toFixed(0) + ' kg';
+    document.getElementById('cacaoSecado').textContent      = inv.secado.toFixed(0) + ' kg';
+
+    if (!registros.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">📦</div><p>Sin registros de inventario todavía</p></div></td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = registros.map(reg => {
+        const { label, clase } = calcularEstado(reg);
+        return `<tr style="cursor:pointer" data-id="${reg.id}" title="Ver detalle">
+            <td>🌱 ${reg.variedad}</td>
+            <td><strong>${reg.lote}</strong></td>
+            <td>${reg.cantidad.toLocaleString('es-CO')} kg</td>
+            <td>${reg.calidad}%</td>
+            <td>${reg.finca}</td>
+            <td><span class="badge ${clase}">${label}</span></td>
+        </tr>`;
+    }).join('');
+
+    // Click en fila → abrir modal
+    tbody.querySelectorAll('tr[data-id]').forEach(row => {
+        row.addEventListener('click', () => {
+            const id = Number(row.dataset.id);
+            const reg = Store.getAll().find(r => r.id === id);
+            if (reg) abrirModal(reg);
+        });
+    });
+}
+
+// ════════════════════════════════════════════════
+// ACTUALIZAR TRAZABILIDAD
+// ════════════════════════════════════════════════
+function renderTimeline(registros) {
+    const container = document.getElementById('timelineContainer');
+    if (!registros.length) {
+        container.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>No se encontraron lotes</p></div>`;
+        return;
+    }
+    container.innerHTML = [...registros].reverse().map(reg => {
+        const fecha = new Date(reg.fecha + 'T12:00:00');
+        const fechaStr = fecha.toLocaleDateString('es-CO', { day:'2-digit', month:'long', year:'numeric' });
+        return `<div class="timeline-item">
+            <div class="timeline-date">${fechaStr}</div>
+            <div class="timeline-title">Lote: ${reg.lote}</div>
+            <div class="timeline-details">
+                <p><strong>Productor:</strong> ${reg.productor}</p>
+                <p><strong>Finca:</strong> ${reg.finca}</p>
+                <p><strong>Cantidad:</strong> ${reg.cantidad} kg</p>
+                <p><strong>Calidad:</strong> ${reg.calidad}%</p>
+                <p><strong>Variedad:</strong> ${reg.variedad}</p>
+                ${reg.observaciones ? `<p><strong>Obs:</strong> ${reg.observaciones}</p>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function actualizarTrazabilidad() {
+    renderTimeline(Store.getAll());
+}
+
+// ════════════════════════════════════════════════
+// BUSCAR LOTE
+// ════════════════════════════════════════════════
+document.getElementById('btnBuscar').addEventListener('click', () => {
+    const query = document.getElementById('buscar-lote').value.trim().toUpperCase();
+    if (!query) { toast('Ingrese un número de lote', 'warning'); return; }
+    const registros = Store.getAll();
+    const resultado = registros.filter(r => r.lote.toUpperCase().includes(query));
+    if (!resultado.length) {
+        toast(`Lote "${query}" no encontrado`, 'error');
+        renderTimeline([]);
+    } else {
+        renderTimeline(resultado);
+    }
+});
+
+document.getElementById('buscar-lote').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btnBuscar').click();
+});
+
+document.getElementById('btnMostrarTodos').addEventListener('click', () => {
+    document.getElementById('buscar-lote').value = '';
+    actualizarTrazabilidad();
+});
+
+// ════════════════════════════════════════════════
+// ACTUALIZAR REPORTES
+// ════════════════════════════════════════════════
+function actualizarReportes() {
+    const registros = Store.getAll();
+    const tbody = document.getElementById('reportesBody');
+
+    // Métricas
+    const calProm = registros.length
+        ? (registros.reduce((s, r) => s + r.calidad, 0) / registros.length).toFixed(1)
+        : null;
+    const mejorReg = registros.length
+        ? registros.reduce((best, r) => r.calidad > best.calidad ? r : best)
+        : null;
+
+    document.getElementById('calidadTotal').textContent = calProm ? calProm + '%' : '—';
+    document.getElementById('mejorLote').textContent    = mejorReg ? mejorReg.lote : '—';
+    document.getElementById('totalLotes').textContent   = registros.length;
+    // Productividad: diferencia entre primero y último lote (si hay más de 1)
+    if (registros.length >= 2) {
+        const diff = registros[registros.length - 1].cantidad - registros[0].cantidad;
+        const pct = ((diff / registros[0].cantidad) * 100).toFixed(0);
+        document.getElementById('productividad').textContent = (diff >= 0 ? '+' : '') + pct + '%';
+    } else {
+        document.getElementById('productividad').textContent = '—';
+    }
+
+    if (!registros.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">📈</div><p>Sin datos disponibles todavía</p></div></td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = [...registros].reverse().map(reg => {
+        const fecha = new Date(reg.fecha + 'T12:00:00');
+        return `<tr>
+            <td><strong>${reg.lote}</strong></td>
+            <td>${reg.productor}</td>
+            <td>${fecha.toLocaleDateString('es-CO')}</td>
+            <td>${reg.cantidad.toLocaleString('es-CO')} kg</td>
+            <td>${reg.calidad}%</td>
+            <td>$${(reg.cantidad * 5).toLocaleString('es-CO')}</td>
+        </tr>`;
+    }).join('');
+}
+
+// ════════════════════════════════════════════════
+// GUARDAR REGISTRO
+// ════════════════════════════════════════════════
+document.getElementById('formRegistro').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const campos = {
+        fecha:     document.getElementById('fecha').value.trim(),
+        lote:      document.getElementById('lote').value.trim(),
+        productor: document.getElementById('productor').value.trim(),
+        finca:     document.getElementById('finca').value.trim(),
+        variedad:  document.getElementById('variedad').value,
+        cantidad:  parseFloat(document.getElementById('cantidad').value),
+        calidad:   parseFloat(document.getElementById('calidad').value),
+        observaciones: document.getElementById('observaciones').value.trim(),
+    };
+
+    // Validaciones
+    if (!campos.fecha || !campos.lote || !campos.productor || !campos.finca || !campos.variedad) {
+        toast('Complete todos los campos obligatorios', 'error'); return;
+    }
+    if (isNaN(campos.cantidad) || campos.cantidad <= 0) {
+        toast('La cantidad debe ser un número positivo', 'error'); return;
+    }
+    if (isNaN(campos.calidad) || campos.calidad < 0 || campos.calidad > 100) {
+        toast('La calidad debe estar entre 0 y 100', 'error'); return;
+    }
+    const registros = Store.getAll();
+    if (registros.some(r => r.lote.toUpperCase() === campos.lote.toUpperCase())) {
+        toast(`El lote "${campos.lote}" ya existe`, 'error'); return;
+    }
+
+    const nuevo = {
+        id: Date.now(),
+        ...campos,
+        lote: campos.lote.toUpperCase(),
+        fechaRegistro: new Date().toLocaleString('es-CO')
+    };
+
+    Store.save([...registros, nuevo]);
+    actualizarTodo();
+    this.reset();
+    toast(`✅ Lote ${nuevo.lote} registrado exitosamente`);
+    document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+});
+
+// ════════════════════════════════════════════════
+// LIMPIAR FORMULARIO
+// ════════════════════════════════════════════════
+document.getElementById('btnLimpiar').addEventListener('click', () => {
+    document.getElementById('formRegistro').reset();
+    toast('Formulario limpiado', 'warning');
+});
+
+// ════════════════════════════════════════════════
+// ACTUALIZAR TODO
+// ════════════════════════════════════════════════
+function actualizarTodo() {
+    actualizarDashboard();
+    actualizarTablaInventario();
+    actualizarTrazabilidad();
+    actualizarReportes();
+}
+
+// ════════════════════════════════════════════════
+// DATOS DE EJEMPLO
+// ════════════════════════════════════════════════
+function cargarDatosEjemplo() {
+    Store.save([
+        { id:1, fecha:'2026-01-15', lote:'C2026-001', productor:'Juan Pérez',     finca:'La Esperanza', variedad:'Criollo',    cantidad:500, calidad:88, observaciones:'Primera cosecha del año',  fechaRegistro:'15/1/2026' },
+        { id:2, fecha:'2026-02-05', lote:'C2026-002', productor:'María González', finca:'El Paraíso',   variedad:'Trinitario', cantidad:300, calidad:92, observaciones:'Alta calidad, grano grande', fechaRegistro:'5/2/2026' },
+        { id:3, fecha:'2026-03-10', lote:'C2026-003', productor:'Carlos López',   finca:'San José',     variedad:'Forastero',  cantidad:700, calidad:85, observaciones:'Buen rendimiento',           fechaRegistro:'10/3/2026' },
+    ]);
+}
+
+// ════════════════════════════════════════════════
+// NAV ACTIVE STATE
+// ════════════════════════════════════════════════
+const navLinks = document.querySelectorAll('nav ul li a');
+const sections = document.querySelectorAll('main section');
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            navLinks.forEach(a => a.classList.remove('active'));
+            const link = document.querySelector(`nav ul li a[href="#${entry.target.id}"]`);
+            if (link) link.classList.add('active');
+        }
+    });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+    // Solo carga datos de ejemplo si el sistema está vacío (primera vez)
+    if (Store.getAll().length === 0) {
+        cargarDatosEjemplo();
+    }
+    actualizarTodo();
+});
+</script>
+</body>
+</html>
+
